@@ -44,35 +44,39 @@ flowchart LR
 
 ## Numbered pipeline and representative example
 
-**R09 is a selected best-performing illustration.** It had the lowest B2 nominal standardized MAE among the ten recordings (0.636). Stage 01 uses a schematic. Stages 02–05 use cached outputs from the same midpoint frame, with the original image pixels omitted and the SLIC and group maps shown at reduced resolution. Stages 06–08 and 10 show the same three-second excerpt of derived camera signals. Stage 09 summarizes the full recording.
+**R09 is a selected best-performing illustration.** It had the lowest B2 nominal standardized MAE among the ten recordings (0.636). Stages 01–05 show the decoded midpoint frame and its saved processing outputs. The frame appears with participant permission. Stages 06–08 and 10 show the same three-second excerpt of derived camera signals. Stage 09 summarizes the full recording.
 
 ### 01 · Video loading
 
 Decode BGR frames and retain their native timestamps. The timestamp grid anchors all temporal processing and comparison.
 
-![Schematic of a decoded frame and its accompanying clock.](results/figures/01_video_input.png)
+![The actual midpoint video frame decoded from R09.](results/figures/01_video_input.png)
 
-*Schematic of a decoded frame and its accompanying clock.*
+*The decoded R09 frame at index 1009, before face detection or segmentation.*
 
 ### 02 · Optional face detection
 
 Detect a single face and stabilize its crop across frames. The ROI limits the contribution of background pixels.
 
-![Cached detector box and stabilized face crop on the original frame grid.](results/figures/02_face_roi.png)
+![Face detection box and stabilized ROI over the original frame, alongside the resulting face crop.](results/figures/02_face_roi.png)
 
-*The dashed box is the detector output and the solid box is the stabilized ROI. Their positions come from the cached frame. The full-frame branch skips this stage.*
+*The detector box and stabilized ROI are overlaid on the original frame at left. The crop at right is the input to the face-ROI branch.*
 
 ### 03 · SLIC superpixel segmentation
 
 Partition the image or crop into compact colour-similar regions so downstream pooling can operate on local spatial units.
 
-![Cached SLIC boundaries across the full frame and inside the independently segmented face ROI.](results/figures/03_slic.png)
+![Actual SLIC overlays on the full video frame and on the independently segmented face crop.](results/figures/03_slic.png)
 
-*SLIC boundaries drawn on neutral canvases. The orange box marks the face ROI in the full frame. SLIC was run independently within that crop to produce the map on the right.*
+*The full-frame branch produced 139 superpixels. SLIC ran independently on the face crop and produced 150 superpixels.*
 
 ### 04 · Superpixel feature extraction
 
 Measure area and mean RGB for each region. These features supply chromaticity and area weights to grouping.
+
+![Full frame and face ROI with each superpixel filled by its cached mean RGB.](results/figures/04_mean_colours.png)
+
+*Each region is filled with its own mean RGB to show the colour features used for grouping.*
 
 ![Cached face-ROI region features in red and green chromaticity. Larger markers represent larger regions.](results/figures/04_features.png)
 
