@@ -42,61 +42,61 @@ flowchart LR
     P["Contact PPG"] --> E
 ```
 
-## Numbered pipeline and representative example
+## Numbered pipeline and recording example
 
-**R09 is a selected best-performing illustration.** It had the lowest B2 nominal standardized MAE among the ten recordings (0.636). Stages 01–05 show the decoded midpoint frame and its saved processing outputs. The frame appears with participant permission. Stages 06–08 and 10 show the same three-second excerpt of derived camera signals. Stage 09 summarizes the full recording.
+**Recording example.** The figures use `subject_02_placeholder` from the 150-superpixel face-ROI run. Stages 01 through 05 use decoded frame 1023, and stages 06 through 10 show the derived RGB traces and CHROM outputs for the recording.
 
 ### 01 · Video loading
 
 Decode BGR frames and retain their native timestamps. The timestamp grid anchors all temporal processing and comparison.
 
-![The actual midpoint video frame decoded from R09.](results/figures/01_video_input.png)
+![Decoded midpoint video frame from the example recording.](results/figures/01_video_input.png)
 
-*The decoded R09 frame at index 1009, before face detection or segmentation.*
+*The decoded frame at index 1023, before face detection or segmentation.*
 
 ### 02 · Optional face detection
 
 Detect a single face and stabilize its crop across frames. The ROI limits the contribution of background pixels.
 
-![Face detection box and stabilized ROI over the original frame, alongside the resulting face crop.](results/figures/02_face_roi.png)
+![Face detection box and stabilized ROI on the decoded frame.](results/figures/02_face_roi.png)
 
-*The detector box and stabilized ROI are overlaid on the original frame at left. The crop at right is the input to the face-ROI branch.*
+![Stabilized face crop used for segmentation.](results/figures/02_face_crop.png)
+
+*The detector box and stabilized ROI are shown on the decoded frame. The face crop is the input to the face-ROI branch.*
 
 ### 03 · SLIC superpixel segmentation
 
 Partition the image or crop into compact colour-similar regions so downstream pooling can operate on local spatial units.
 
-![Actual SLIC overlays on the full video frame and on the independently segmented face crop.](results/figures/03_slic.png)
+![SLIC boundaries over the stabilized face crop.](results/figures/03_slic.png)
 
-*The full-frame branch produced 139 superpixels. SLIC ran independently on the face crop and produced 150 superpixels.*
+*SLIC produced 145 superpixels in this face crop.*
 
 ### 04 · Superpixel feature extraction
 
 Measure area and mean RGB for each region. These features supply chromaticity and area weights to grouping.
 
-![Full frame and face ROI with each superpixel filled by its cached mean RGB.](results/figures/04_mean_colours.png)
+![Face crop with each superpixel filled by its mean RGB.](results/figures/04_mean_colours.png)
 
 *Each region is filled with its own mean RGB to show the colour features used for grouping.*
-
-![Cached face-ROI region features in red and green chromaticity. Larger markers represent larger regions.](results/figures/04_features.png)
-
-*Cached face-ROI region features in red and green chromaticity. Larger markers represent larger regions.*
 
 ### 05 · Colour grouping
 
 Learn eight prototypes from calibration frames and assign soft, area-weighted memberships. Fixed prototypes give each group a consistent description over time.
 
-![Spatial map of dominant face-ROI colour groups and the effective area contributed to all eight groups.](results/figures/05_groups.png)
+![Dominant colour groups across the face crop.](results/figures/05_groups.png)
 
-*The map colours each displayed superpixel by its highest-membership group. The bars use all soft memberships to show how much of the ROI contributes to each group.*
+![Separate masks for each of the eight dominant colour groups.](results/figures/05_group_masks.png)
+
+*The map and masks assign each displayed superpixel to its highest-membership group.*
 
 ### 06 · Temporal RGB signal extraction
 
 Pool regional RGB into eight timestamped triplets. These traces turn small colour variations across frames into inputs for pulse extraction.
 
-![Percent change from the excerpt mean for the red, green and blue channels of each face-ROI group.](results/figures/06_temporal_rgb.png)
+![Temporal red, green and blue traces for each face-ROI group.](results/figures/06_temporal_rgb.png)
 
-*Percent change from the excerpt mean for the red, green and blue channels of each face-ROI group.*
+*Temporal red, green and blue traces for each face-ROI group.*
 
 ### 07 · Waveform extraction
 
@@ -126,15 +126,9 @@ Rank eligible candidates by spectral concentration times coverage. This selects 
 
 Retain the selected standardized candidate, its native polarity, timestamps and validity mask. This defines the waveform evaluated against contact PPG.
 
-![The same three-second window of the selected B2 camera waveform in standardized units.](results/figures/10_reconstructed.png)
+![Selected B2 camera waveform in standardized units.](results/figures/10_reconstructed.png)
 
-*The same three-second window of the selected B2 camera waveform in standardized units.*
-
-### Contact waveform agreement
-
-![Nominal and fitted two-dimensional contact agreement densities](results/figures/11_contact_agreement.png)
-
-*B2 reconstruction and contact PPG values on their matched support. Each panel bins the paired standardized values without retaining their time order. The diagonal marks equality. Values beyond ±3 standardized units are outside the displayed range.*
+*Selected B2 camera waveform in standardized units.*
 
 ## Experimental results
 
