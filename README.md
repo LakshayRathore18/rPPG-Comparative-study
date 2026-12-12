@@ -44,7 +44,7 @@ flowchart LR
 
 ## Numbered pipeline and representative example
 
-**R09 is a selected best-performing illustration.** It had the lowest B2 nominal standardized MAE among the ten recordings (0.636). Stages 03–05 summarize cached midpoint spatial measurements. Stages 06–08 and 10 show the same three-second excerpt of derived camera signals. Stage 09 summarizes the full recording. Stages 01–02 use schematics to protect participant privacy.
+**R09 is a selected best-performing illustration.** It had the lowest B2 nominal standardized MAE among the ten recordings (0.636). Stage 01 uses a schematic. Stages 02–05 use cached outputs from the same midpoint frame, with the original image pixels omitted and the SLIC and group maps shown at reduced resolution. Stages 06–08 and 10 show the same three-second excerpt of derived camera signals. Stage 09 summarizes the full recording.
 
 ### 01 · Video loading
 
@@ -58,17 +58,17 @@ Decode BGR frames and retain their native timestamps. The timestamp grid anchors
 
 Detect a single face and stabilize its crop across frames. The ROI limits the contribution of background pixels.
 
-![Schematic of a crop on the original image grid. The full-frame branch skips this stage.](results/figures/02_face_roi.png)
+![Cached detector box and stabilized face crop on the original frame grid.](results/figures/02_face_roi.png)
 
-*Schematic of a crop on the original image grid. The full-frame branch skips this stage.*
+*The dashed box is the detector output and the solid box is the stabilized ROI. Their positions come from the cached frame. The full-frame branch skips this stage.*
 
 ### 03 · SLIC superpixel segmentation
 
 Partition the image or crop into compact colour-similar regions so downstream pooling can operate on local spatial units.
 
-![Relative region-area distributions for full-frame SLIC and face-ROI SLIC at the same cached frame.](results/figures/03_slic.png)
+![Cached SLIC boundaries across the full frame and inside the independently segmented face ROI.](results/figures/03_slic.png)
 
-*Relative region-area distributions for full-frame SLIC and face-ROI SLIC at the same cached frame.*
+*SLIC boundaries drawn on neutral canvases. The orange box marks the face ROI in the full frame. SLIC was run independently within that crop to produce the map on the right.*
 
 ### 04 · Superpixel feature extraction
 
@@ -82,9 +82,9 @@ Measure area and mean RGB for each region. These features supply chromaticity an
 
 Learn eight prototypes from calibration frames and assign soft, area-weighted memberships. Fixed prototypes give each group a consistent description over time.
 
-![Effective crop area contributed to each of the eight colour groups at the cached midpoint.](results/figures/05_groups.png)
+![Spatial map of dominant face-ROI colour groups and the effective area contributed to all eight groups.](results/figures/05_groups.png)
 
-*Effective crop area contributed to each of the eight colour groups at the cached midpoint.*
+*The map colours each displayed superpixel by its highest-membership group. The bars use all soft memberships to show how much of the ROI contributes to each group.*
 
 ### 06 · Temporal RGB signal extraction
 
