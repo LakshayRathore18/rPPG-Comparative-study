@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "recordings": [
+    {
+      "recording": "example_01",
+      "video": "dataset/example_01/vid.avi",
+      "ground_truth": "dataset/example_01/ground_truth.txt"
+    },
+    {
+      "recording": "example_02",
+      "video": "dataset/example_02/vid.avi",
+      "ground_truth": "dataset/example_02/ground_truth.txt"
+    }
+  ]
+}

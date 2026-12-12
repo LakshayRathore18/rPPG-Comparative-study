@@ -1,0 +1,5 @@
+{
+  "recording_workers": 2,
+  "opencv_threads_per_worker": 4,
+  "blas_threads_per_worker": 1
+}
